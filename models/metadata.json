@@ -1,0 +1,40 @@
+{
+  "model": "lightgbm",
+  "features": [
+    "koi_period",
+    "koi_duration",
+    "koi_depth",
+    "koi_prad",
+    "koi_teq",
+    "koi_insol",
+    "koi_model_snr",
+    "koi_impact",
+    "koi_steff",
+    "koi_slogg",
+    "koi_srad",
+    "koi_kepmag"
+  ],
+  "trained_on": "2026-12-03",
+  "n_train": 6069,
+  "n_test": 1518,
+  "cv": {
+    "logistic_regression": {
+      "roc_auc": 0.9129435996225534,
+      "pr_auc": 0.8193368277983464
+    },
+    "lightgbm": {
+      "roc_auc": 0.977146641651094,
+      "pr_auc": 0.9576074269087961
+    }
+  },
+  "test": {
+    "logistic_regression": {
+      "roc_auc": 0.9141096919609316,
+      "pr_auc": 0.8105678789643754
+    },
+    "lightgbm": {
+      "roc_auc": 0.9814462809917355,
+      "pr_auc": 0.9679784542068964
+    }
+  }
+}
