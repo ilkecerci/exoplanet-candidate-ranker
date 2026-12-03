@@ -6,6 +6,8 @@ were confirmed and signals that turned out to be false positives, then **ranks t
 by how much they resemble confirmed planets**, and serves the model and the ranking through a REST API
 packaged with Docker.
 
+![Unconfirmed Kepler candidates by orbital period and planet radius, coloured by planet_score](docs/candidates.png)
+
 **Stack:** Python, SQL (SQLite), scikit-learn, LightGBM, FastAPI, pytest, Docker.
 Data: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), Kepler Objects of Interest (KOI) cumulative table.
 
@@ -117,6 +119,7 @@ build_features.py         step 2: create views
 train.py                  step 3: train and evaluate
 score_candidates.py       step 4: rank candidates
 compare_ranking.py        step 5: compare with NASA's score
+plot_candidates.py        figure for this README (docs/candidates.png)
 app.py                    FastAPI service
 tests/test_api.py         tests
 models/                   trained model and metadata (metrics, features, training date)
