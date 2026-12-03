@@ -2,6 +2,9 @@
 -- Excluded on purpose because they leak the label:
 --   koi_disposition (the label), koi_pdisposition (Kepler pipeline disposition), koi_score,
 --   koi_fpflag_nt / _ss / _co / _ec (false-positive flags), kepler_name (only confirmed planets get a name).
+-- Rows with missing features are not used for training or scoring: in the training data, 257 of the
+-- 259 rows with missing values are false positives, so a model learns "missing data = false positive",
+-- which reflects how the catalog was processed, not the physics of the signal.
 
 DROP VIEW IF EXISTS koi_features;
 CREATE VIEW koi_features AS
@@ -23,13 +26,21 @@ SELECT
     koi_steff,       -- stellar effective temperature (K)
     koi_slogg,       -- stellar surface gravity (log10 cm/s^2)
     koi_srad,        -- stellar radius (Solar radii)
-    koi_kepmag       -- Kepler-band magnitude (brightness of the star)
+    koi_kepmag,      -- Kepler-band magnitude (brightness of the star)
+    (koi_period IS NOT NULL AND koi_duration IS NOT NULL AND koi_depth IS NOT NULL
+     AND koi_prad IS NOT NULL AND koi_teq IS NOT NULL AND koi_insol IS NOT NULL
+     AND koi_model_snr IS NOT NULL AND koi_impact IS NOT NULL AND koi_steff IS NOT NULL
+     AND koi_slogg IS NOT NULL AND koi_srad IS NOT NULL AND koi_kepmag IS NOT NULL) AS has_all_features
 FROM koi_raw;
 
 DROP VIEW IF EXISTS training_set;
 CREATE VIEW training_set AS
-SELECT * FROM koi_features WHERE label IS NOT NULL;
+SELECT * FROM koi_features WHERE label IS NOT NULL AND has_all_features = 1;
 
 DROP VIEW IF EXISTS candidates;
 CREATE VIEW candidates AS
-SELECT * FROM koi_features WHERE koi_disposition = 'CANDIDATE';
+SELECT * FROM koi_features WHERE koi_disposition = 'CANDIDATE' AND has_all_features = 1;
+
+DROP VIEW IF EXISTS candidates_insufficient_data;
+CREATE VIEW candidates_insufficient_data AS
+SELECT * FROM koi_features WHERE koi_disposition = 'CANDIDATE' AND has_all_features = 0;
